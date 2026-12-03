@@ -1,0 +1,4 @@
+# Files referenced with Subresource Integrity (or built artifacts) must be stored and checked out
+# byte-for-byte; line-ending conversion (core.autocrlf) would change their hashes.
+vendor/** -text
+assets/tailwind.css -text

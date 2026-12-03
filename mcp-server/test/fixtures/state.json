@@ -1,0 +1,100 @@
+{
+  "payload": {
+    "rules": "1. 聚會前 40 分鐘準時抵達。\n2. 請於每月截止日前完成次月劃休。",
+    "adminPassword": "dummy-value-for-sanitize-test",
+    "serviceLeaders": {
+      "sat_night": "組長：測試甲",
+      "sun_am": "組長：測試乙",
+      "sun_pm": ""
+    },
+    "serviceTimes": {
+      "sat_night": { "start": "19:00", "end": "21:00" },
+      "sun_am": { "start": "10:00", "end": "12:00" },
+      "sun_pm": { "start": "14:00", "end": "16:00" }
+    },
+    "deadlineRules": {
+      "sat_night": { "enabled": true, "monthOffset": -1, "day": 30, "hour": 23, "minute": 59 },
+      "sun_am": { "enabled": true, "monthOffset": -1, "day": 30, "hour": 23, "minute": 59 },
+      "sun_pm": { "enabled": false, "monthOffset": -1, "day": 30, "hour": 23, "minute": 59 }
+    },
+    "volunteers": [
+      { "id": "vol_a", "name": "小明", "services": ["sat_night", "sun_am"], "roles": ["導播", "CAM1"], "phone": "0900-000-000" },
+      { "id": "vol_b", "name": "小華", "services": ["sat_night", "sun_am", "sun_pm"], "roles": [] },
+      { "id": "vol_c", "name": "阿明", "services": ["sun_pm"], "roles": ["控場", "PPR"] },
+      { "id": "vol_d", "name": "Grace", "services": ["sun_am"], "roles": ["靜態攝影"] }
+    ],
+    "blackouts": {
+      "2026-12": {
+        "sat_night_2026-12-12": ["vol_b"],
+        "sun_am_2026-12-13": ["vol_a"]
+      }
+    },
+    "schedules": {
+      "2026-12": {
+        "sat_night_2026-12-05": {
+          "導播": { "volId": "vol_a", "isSupport": false },
+          "CAM2": { "volId": "vol_b", "isSupport": true }
+        },
+        "sun_pm_2026-12-06": {
+          "控場": { "volId": "vol_c", "isSupport": false }
+        }
+      }
+    },
+    "speakers": {
+      "sat_night_2026-12-05": "測試講員"
+    },
+    "songs": {
+      "weekend_2026-12-06": [
+        { "title": "測試詩歌", "url": "https://example.com/song" }
+      ]
+    },
+    "specialEvents": {
+      "2026-12": [
+        {
+          "id": "sp_1",
+          "title": "聖誕特別聚會",
+          "date": "2026-12-24",
+          "timeNote": "19:30",
+          "leader": "測試甲",
+          "slots": [
+            { "role": "導播", "volId": "vol_a", "isSupport": false },
+            { "role": "CAM1", "volId": "", "isSupport": false }
+          ]
+        }
+      ]
+    },
+    "integration": { "apiToken": "dummy-nested-value", "label": "keep-me" }
+  },
+  "requests": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "created_at": "2026-11-20T10:00:00Z",
+      "request_type": "blackout",
+      "volunteer_id": "vol_d",
+      "slot_key": "sun_am_2026-12-20",
+      "action": "add",
+      "note": "Grace",
+      "status": "pending"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "created_at": "2026-11-21T10:00:00Z",
+      "request_type": "support",
+      "volunteer_id": "vol_b",
+      "slot_key": "sun_pm_2026-12-13|PPR",
+      "action": "claim",
+      "note": "小華",
+      "status": "pending"
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "created_at": "2026-11-22T10:00:00Z",
+      "request_type": "special_support",
+      "volunteer_id": "vol_d",
+      "slot_key": "sp_1|1",
+      "action": "claim",
+      "note": "Grace",
+      "status": "approved"
+    }
+  ]
+}

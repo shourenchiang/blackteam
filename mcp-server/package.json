@@ -1,0 +1,30 @@
+{
+  "name": "blackteam-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server for the BLACK TEAM schedule (read-only by default)",
+  "type": "module",
+  "bin": {
+    "blackteam-mcp-server": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@supabase/supabase-js": "2.120.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}

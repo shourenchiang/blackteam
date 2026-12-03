@@ -1,0 +1,20 @@
+{
+  "name": "blackteam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BLACK TEAM 影視團隊服事排班系統 (static page) – build helpers and checks only",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.input.css -o assets/tailwind.css --minify",
+    "vendor": "node scripts/vendor.js",
+    "vendor:check": "node scripts/vendor.js --check",
+    "build": "npm run build:css && npm run vendor",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:browser": "node --test tests/browser.test.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "html2canvas": "1.4.1",
+    "playwright-core": "1.65.2",
+    "tailwindcss": "3.4.19"
+  }
+}
