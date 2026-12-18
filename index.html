@@ -689,6 +689,7 @@
       schedules: {},  // { "YYYY-MM": { "sat_night_YYYY-MM-DD": { "控場": { volId: "...", isSupport: false } } } }
       speakers: {},   // { "sat_night_YYYY-MM-DD": "講員姓名" }
       songs: {},      // { "sat_night_YYYY-MM-DD": [{ title: "歌名", url: "https://..." }] }
+      sunPmNoSupport: {}, // { "sun_pm_YYYY-MM-DD": true }
       specialEvents: {} // { "YYYY-MM": [ { id, title, date, timeNote, leader, slots: [{ role, volId, isSupport }] } ] }
     };
 
@@ -714,7 +715,8 @@
           serviceLeaders: { ...DEFAULT_STATE.serviceLeaders, ...(parsed.serviceLeaders || {}) },
           serviceTimes: { ...DEFAULT_STATE.serviceTimes, ...(parsed.serviceTimes || {}) },
           deadlineRules: { ...DEFAULT_STATE.deadlineRules, ...(parsed.deadlineRules || {}) },
-          specialEvents: { ...(parsed.specialEvents || {}) }
+          specialEvents: { ...(parsed.specialEvents || {}) },
+          sunPmNoSupport: { ...(parsed.sunPmNoSupport || {}) }
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1349,6 +1351,15 @@
               `;
             }
 
+            const isNoSupportSlot = srv.id === 'sun_pm' && !!(state.sunPmNoSupport && state.sunPmNoSupport[slotKey]);
+            if (isNoSupportSlot) {
+              return `
+                <td class="px-1 py-1.5 screenshot-compact-cell text-center border-l border-zinc-800/80 text-[10px] font-semibold text-emerald-400/90">
+                  無需支援
+                </td>
+              `;
+            }
+
             // Empty slot: if volunteer selected in Support Bar, show dark crimson "+ 支援" button
             if (!isScMode && activeSupportVolId) {
               return `
@@ -1419,6 +1430,16 @@
                 <span class="px-2.5 py-0.5 rounded-md border text-xs font-extrabold ${srv.badgeClass}">${srv.name}</span>
                 <span class="text-xs text-zinc-400 font-medium">${currentMonth}月 · 共 ${dates.length} 週</span>
                 ${leaderText ? `<span class="text-[11px] sm:text-xs font-semibold text-amber-300/95 bg-zinc-950/90 px-2 py-0.5 rounded border border-zinc-800">${escapeHtml(leaderText)}</span>` : ''}
+                ${srv.id === 'sun_pm' && isAdmin && !isScMode ? dates.map(d => {
+                  const sk = `sun_pm_${d.iso}`;
+                  const isNoSup = !!(state.sunPmNoSupport && state.sunPmNoSupport[sk]);
+                  return `<button type="button" onclick="toggleSunPmNoSupport('${sk}')"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${isNoSup
+                      ? 'bg-emerald-950 text-emerald-300 border-emerald-600'
+                      : 'bg-zinc-950 text-zinc-400 border-zinc-700 hover:text-amber-300'}">
+                    ${d.label} ${isNoSup ? '✓ 無需支援' : '本週無需支援'}
+                  </button>`;
+                }).join('') : ''}
               </div>
               <span class="text-[11px] font-black tracking-widest text-zinc-500">BLACK TEAM</span>
             </div>
@@ -1697,31 +1718,10 @@
         // Schedule Actions
     function updateSpeaker(slotKey, val) {
       const trimmed = val.trim();
-      const prevVal = (state.speakers[slotKey] || '').trim();
       state.speakers[slotKey] = trimmed;
-
-      // Auto-sync across the 3 services of that weekend if the other services were empty or previously matched this speaker
-      const idx = slotKey.lastIndexOf('_');
-      if (idx > 0) {
-        const srvId = slotKey.slice(0, idx);
-        const isoDate = slotKey.slice(idx + 1);
-        const { allKeys } = getWeekendSlotKeys(srvId, isoDate);
-        let syncedCount = 0;
-        allKeys.forEach(k => {
-          if (k === slotKey) return;
-          const existing = (state.speakers[k] || '').trim();
-          if (!existing || (prevVal && existing === prevVal)) {
-            state.speakers[k] = trimmed;
-            syncedCount++;
-          }
-        });
-        saveState();
-        renderScheduleTables();
-        showToast(syncedCount > 0 ? '已更新並同步本週三場講員' : '已更新本場講員');
-        return;
-      }
       saveState();
-      showToast('已更新講員');
+      renderScheduleTables();
+      showToast('已更新本場講員');
     }
 
     function syncSpeakerToWeekend(slotKey) {
@@ -1737,6 +1737,19 @@
       saveState();
       renderScheduleTables();
       showToast(val ? `已將「${val}」同步至本週三場` : '已同步清空本週三場講員');
+    }
+
+    function toggleSunPmNoSupport(slotKey) {
+      if (!state.sunPmNoSupport) state.sunPmNoSupport = {};
+      const nextVal = !state.sunPmNoSupport[slotKey];
+      if (nextVal) {
+        state.sunPmNoSupport[slotKey] = true;
+      } else {
+        delete state.sunPmNoSupport[slotKey];
+      }
+      saveState();
+      renderScheduleTables();
+      showToast(nextVal ? '已標記為本週無需支援' : '已取消本週無需支援');
     }
 
     function assignSlot(slotKey, role, volId) {
@@ -1801,6 +1814,7 @@
           const blackedIds = monthBlackout[slotKey] || [];
           const usedInSameService = new Set(Object.values(dayAssign).filter(Boolean).map(e => e.volId));
 
+          if (srv.id === 'sun_pm' && state.sunPmNoSupport && state.sunPmNoSupport[slotKey]) return;
           getRolesForService(srv.id).forEach(role => {
             if (dayAssign[role] && dayAssign[role].volId) return; // keep existing manual/support assignments
 
